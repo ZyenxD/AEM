@@ -37,11 +37,29 @@ For emulators started by other tools, remove the stale copy from your PATH.
 
 ### Installing
 
-The builds are not yet code-signed, so:
+The builds are not code-signed yet, so both platforms warn you the first time.
 
-- **macOS** will say the app is from an unidentified developer. Right-click the
-  app and choose Open, then confirm.
-- **Windows** SmartScreen will show a warning. Choose More info → Run anyway.
+**macOS** reports *"aem.app is damaged and can't be opened. You should move it to
+the Trash."* The app is not damaged. That is what Gatekeeper says about any app
+downloaded without an Apple Developer signature, and right-click → Open does not
+clear it. To install:
+
+1. Open the `.dmg` and drag **aem** to your Applications folder.
+2. Run this once in Terminal:
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/aem.app
+   ```
+
+3. Open the app normally.
+
+That command removes the quarantine flag your browser attached to the download.
+
+**Windows** SmartScreen shows "Windows protected your PC". Choose **More info →
+Run anyway**.
+
+Signing is planned for both: a Developer ID certificate with notarization on
+macOS, and a certificate on Windows.
 
 ### Logs
 
