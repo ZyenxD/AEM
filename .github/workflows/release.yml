@@ -48,3 +48,16 @@ jobs:
           releaseDraft: true
           includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+      # Tauri's DMG settings cannot add files, and on CI Tauri skips the Finder
+      # step that applies the background and icon positions. Rebuild the DMG
+      # with both, then replace the one tauri-action put on the draft release.
+      - name: Rebuild the DMG with the "Copy the command" file
+        if: runner.os == 'macOS'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_ARGS: ${{ matrix.args }}
+        run: |
+          bundle="target/${TARGET_ARGS#--target }/release/bundle"
+          bash src-tauri/tools/rebuild_dmg.sh "$bundle"
+          gh release upload "${{ github.ref_name }}" "$bundle"/dmg/*.dmg --clobber

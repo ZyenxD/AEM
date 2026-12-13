@@ -1,13 +1,14 @@
 {
   "name": "aem",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "tauri": "tauri",
-    "check:version": "node scripts/check-version.mjs"
+    "check:version": "node scripts/check-version.mjs",
+    "build:dmg": "tauri build --bundles app,dmg --config '{\"bundle\":{\"createUpdaterArtifacts\":false}}' && bash src-tauri/tools/rebuild_dmg.sh target/release/bundle"
   },
   "private": true,
   "dependencies": {
