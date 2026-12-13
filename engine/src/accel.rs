@@ -226,10 +226,18 @@ fn classify_windows(lowered: &str, message: String) -> AccelReport {
             FixStep {
                 title: "Turn on Windows Hypervisor Platform".to_string(),
                 detail: "Open \"Turn Windows features on or off\", tick \"Windows \
-                         Hypervisor Platform\", and press OK. Windows will ask to restart."
+                         Hypervisor Platform\", and press OK."
                     .to_string(),
                 command: None,
                 requires_admin: true,
+            },
+            FixStep {
+                title: "Or open it yourself".to_string(),
+                detail: "Press Windows+R, paste this, and press Enter. Then tick \
+                         \"Windows Hypervisor Platform\" and press OK."
+                    .to_string(),
+                command: Some("optionalfeatures".to_string()),
+                requires_admin: false,
             },
             FixStep {
                 title: "Or run this command as administrator".to_string(),
@@ -242,9 +250,12 @@ fn classify_windows(lowered: &str, message: String) -> AccelReport {
                 requires_admin: true,
             },
             FixStep {
-                title: "Restart your computer".to_string(),
-                detail: "The change only takes effect after a restart.".to_string(),
-                command: None,
+                title: "Restart your computer — even if Windows doesn't ask".to_string(),
+                detail: "The feature only takes effect after a restart. Some versions of \
+                         Windows do not prompt for one, so the setting can look finished \
+                         when it is not. Restart before trying again."
+                    .to_string(),
+                command: Some("shutdown /r /t 0".to_string()),
                 requires_admin: false,
             },
         ],
@@ -288,7 +299,11 @@ pub fn open_windows_features() -> Result<()> {
     if HostOs::current() != HostOs::Windows {
         return Ok(());
     }
-    let mut command = std::process::Command::new("optionalfeatures.exe");
+    // Via `start`, so the dialog goes through ShellExecute: it handles elevation
+    // and foreground activation, which a bare spawn does not. The empty "" is
+    // `start`'s title argument, which it otherwise takes from the program name.
+    let mut command = std::process::Command::new("cmd");
+    command.args(["/C", "start", "", "optionalfeatures.exe"]);
     crate::process::hide_console(&mut command);
     command
         .spawn()

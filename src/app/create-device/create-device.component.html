@@ -25,12 +25,23 @@
         }
       </fieldset>
 
-      <label>
-        Android version
+      <!-- A div, not a label: a label would forward any click on its text to the Try again button. -->
+      <div class="field">
+        <span>Android version</span>
         @if (loadingImages()) {
           <span class="muted">Loading available versions…</span>
+        } @else if (imagesFailed()) {
+          <div class="empty-inline">
+            <p>Couldn't load the list of Android versions.</p>
+            <p class="muted">
+              AEM downloads it from Google, so this needs an internet connection.
+              Check your connection and try again.
+            </p>
+            <button type="button" (click)="loadImages(true)">Try again</button>
+          </div>
         } @else {
-          <select name="image" [ngModel]="packagePath()" (ngModelChange)="packagePath.set($event)">
+          <select name="image" aria-label="Android version"
+                  [ngModel]="packagePath()" (ngModelChange)="packagePath.set($event)">
             @for (image of images(); track image.packagePath) {
               <option [value]="image.packagePath">
                 {{ image.androidName }}@if (image.tagLabel) { · {{ image.tagLabel }} }
@@ -39,7 +50,7 @@
             }
           </select>
         }
-      </label>
+      </div>
 
       @if (selectedImage(); as image) {
         @if (!image.installed) {

@@ -10,6 +10,13 @@ import { TauriService } from '../core/tauri.service';
     <section class="accel-panel">
       <h2>{{ report().summary }}</h2>
 
+      @if (openedFeatures() && report().status === 'hypervisorDisabled') {
+        <p class="note">
+          If you've just switched the feature on, restart your computer before
+          checking again — Windows doesn't always ask.
+        </p>
+      }
+
       <ol class="steps">
         @for (step of report().fixSteps; track step.title) {
           <li>
@@ -42,6 +49,14 @@ import { TauriService } from '../core/tauri.service';
         }
       </div>
 
+      @if (launchError(); as e) {
+        <p class="error small">
+          Couldn't open it automatically — use the command above, or search the
+          Start menu for "Turn Windows features on or off".
+          <span class="muted">({{ e }})</span>
+        </p>
+      }
+
       @if (report().rawMessage) {
         <details>
           <summary>Technical details</summary>
@@ -71,7 +86,17 @@ export class AccelPanelComponent {
     }
   }
 
-  openFeatures(): void {
-    void this.tauri.openWindowsFeatures();
+  readonly launchError = signal<string | null>(null);
+  /** UI state, not system state: reading the real feature state needs elevation. */
+  readonly openedFeatures = signal(false);
+
+  async openFeatures(): Promise<void> {
+    this.launchError.set(null);
+    try {
+      await this.tauri.openWindowsFeatures();
+      this.openedFeatures.set(true);
+    } catch (e) {
+      this.launchError.set(String(e));
+    }
   }
 }

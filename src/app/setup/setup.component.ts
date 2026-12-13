@@ -30,6 +30,9 @@ export class SetupComponent implements OnInit {
   readonly error = signal<FriendlyError | null>(null);
   readonly notice = signal<string | null>(null);
   readonly accelReport = signal<AccelReport | null>(null);
+  /** The package list could not be fetched: almost always no internet connection. */
+  readonly catalogFailed = signal(false);
+  readonly working = signal(false);
 
   private needed: string[] = [];
 
@@ -68,10 +71,21 @@ export class SetupComponent implements OnInit {
 
   /** Work out what to download and show the licence before anything is accepted. */
   async getStarted(): Promise<void> {
+    if (this.working()) return;
     this.error.set(null);
     this.notice.set(null);
+    this.working.set(true);
     try {
-      this.needed = await this.tauri.corePackagesNeeded();
+      // Kept apart from the rest so a network failure gets its own explanation.
+      // A failed fetch is never cached, so pressing Try again goes back to Google.
+      try {
+        this.needed = await this.tauri.corePackagesNeeded();
+        this.catalogFailed.set(false);
+      } catch (e) {
+        this.catalogFailed.set(true);
+        this.error.set(friendly(e));
+        return;
+      }
       if (this.needed.length === 0) {
         void this.router.navigate(['/devices']);
         return;
@@ -94,6 +108,8 @@ export class SetupComponent implements OnInit {
       await this.beginInstall();
     } catch (e) {
       this.error.set(friendly(e));
+    } finally {
+      this.working.set(false);
     }
   }
 

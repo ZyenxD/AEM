@@ -14,7 +14,22 @@
   @switch (step()) {
     @case ('intro') {
       <p>AEM needs to download the Android emulator (about 400 MB) before it can create devices.</p>
-      <button class="primary" (click)="getStarted()">Get started</button>
+      @if (catalogFailed()) {
+        <div class="empty-inline">
+          <p>Couldn't reach Google's download server.</p>
+          <p class="muted">
+            AEM downloads the emulator from Google, so this step needs an internet connection.
+            Check your connection and try again.
+          </p>
+          <button class="primary" (click)="getStarted()" [disabled]="working()">
+            {{ working() ? 'Trying…' : 'Try again' }}
+          </button>
+        </div>
+      } @else {
+        <button class="primary" (click)="getStarted()" [disabled]="working()">
+          {{ working() ? 'Checking…' : 'Get started' }}
+        </button>
+      }
     }
     @case ('licence') {
       <app-licence-step [licences]="licences()" (accept)="acceptAll()" (back)="step.set('intro')" />

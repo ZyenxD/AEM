@@ -33,6 +33,7 @@ export class CreateDeviceComponent implements OnInit {
   readonly profiles = signal<DeviceProfile[]>([]);
   readonly images = signal<SystemImage[]>([]);
   readonly loadingImages = signal(true);
+  readonly imagesFailed = signal(false);
 
   readonly name = signal('My Android device');
   readonly profileId = signal('phone');
@@ -78,15 +79,27 @@ export class CreateDeviceComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
+    this.profiles.set(await this.tauri.listProfiles());
+    await this.loadImages();
+  }
+
+  /** `force` goes back to Google even if a catalog is already cached. */
+  async loadImages(force = false): Promise<void> {
+    this.loadingImages.set(true);
+    this.imagesFailed.set(false);
+    this.error.set(null);
     try {
-      this.profiles.set(await this.tauri.listProfiles());
-      const images = await this.tauri.listImages();
+      const images = force
+        ? await this.tauri.refreshCatalog()
+        : await this.tauri.listImages();
       this.images.set(images);
       // Prefer an image already on disk: a second device then needs no download at all.
       const preferred =
         images.find((i) => i.installed) ?? images.find((i) => i.recommended) ?? images[0];
       if (preferred) this.packagePath.set(preferred.packagePath);
+      this.imagesFailed.set(images.length === 0);
     } catch (e) {
+      this.imagesFailed.set(true);
       this.error.set(friendly(e));
     } finally {
       this.loadingImages.set(false);

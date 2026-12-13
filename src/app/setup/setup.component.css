@@ -1,3 +1,6 @@
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; word-break: break-all; }
+
+.empty-inline { display: grid; gap: 6px; justify-items: start; }
+.empty-inline p { margin: 0; }
