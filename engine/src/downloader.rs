@@ -502,6 +502,7 @@ mod tests {
             arch: HostArch::Aarch64,
             preferred_abi: Abi::Arm64V8a,
             total_ram_bytes: 0,
+            cpu_cores: 8,
         };
         let pkg = RemotePackage {
             path: "system-images;android-35;google_apis;arm64-v8a".into(),

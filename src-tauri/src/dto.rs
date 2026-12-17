@@ -17,6 +17,15 @@ pub struct DeviceDto {
     pub abi: Option<String>,
     pub tag: Option<String>,
     pub ram_mb: Option<u32>,
+    pub heap_mb: Option<u32>,
+    pub storage_mb: Option<u32>,
+    pub cores: Option<u32>,
+    pub sdcard_mb: Option<u32>,
+    pub gpu_mode: Option<String>,
+    pub network_speed: Option<String>,
+    pub network_latency: Option<String>,
+    pub cold_boot: bool,
+    pub density: Option<u32>,
     pub width: Option<u32>,
     pub height: Option<u32>,
     pub play_store: bool,
@@ -38,6 +47,19 @@ impl DeviceDto {
             abi: avd.abi().map(|s| s.to_string()),
             tag: avd.config.get("tag.display").map(|s| s.to_string()),
             ram_mb: avd.ram_mb(),
+            // get_size_mb reads 2048, 2048M and 2G alike, so Android Studio devices fill in too.
+            heap_mb: avd.config.get_size_mb("vm.heapSize"),
+            storage_mb: avd.config.get_size_mb("disk.dataPartition.size"),
+            cores: avd.config.get_u32("hw.cpu.ncore"),
+            sdcard_mb: avd.config.get_size_mb("sdcard.size"),
+            gpu_mode: avd.config.get("hw.gpu.mode").map(str::to_string),
+            network_speed: avd.config.get("runtime.network.speed").map(str::to_string),
+            network_latency: avd
+                .config
+                .get("runtime.network.latency")
+                .map(str::to_string),
+            cold_boot: avd.config.get("fastboot.forceColdBoot") == Some("yes"),
+            density: avd.config.get_u32("hw.lcd.density"),
             width: resolution.map(|r| r.0),
             height: resolution.map(|r| r.1),
             play_store: avd.config.get("PlayStore.enabled") == Some("true"),
@@ -95,6 +117,9 @@ pub struct ProfileDto {
     pub width: u32,
     pub height: u32,
     pub ram_mb: u32,
+    pub heap_mb: u32,
+    pub storage_mb: u32,
+    pub cores: u32,
 }
 
 impl From<&DeviceProfile> for ProfileDto {
@@ -105,6 +130,9 @@ impl From<&DeviceProfile> for ProfileDto {
             width: p.width,
             height: p.height,
             ram_mb: p.ram_mb,
+            heap_mb: p.heap_mb,
+            storage_mb: p.storage_mb,
+            cores: p.cores,
         }
     }
 }
@@ -130,6 +158,9 @@ pub struct SetupStatusDto {
     pub ready: bool,
     /// Shown on the setup screen for platforms we have not tested.
     pub platform_warning: Option<String>,
+    /// Host limits, so device settings can warn about over-allocating.
+    pub total_ram_mb: u64,
+    pub cpu_cores: u32,
 }
 
 impl SetupStatusDto {
@@ -148,6 +179,8 @@ impl SetupStatusDto {
             free_disk_gb: engine::host::free_disk_bytes(&sdk.root).map(|b| b / 1_073_741_824),
             ready: has_emulator && has_adb && images > 0,
             platform_warning: platform_warning(host),
+            total_ram_mb: host.total_ram_bytes / 1_048_576,
+            cpu_cores: host.cpu_cores,
         }
     }
 }
@@ -220,6 +253,7 @@ mod tests {
             arch,
             preferred_abi: Abi::Arm64V8a,
             total_ram_bytes: 0,
+            cpu_cores: 8,
         }
     }
 

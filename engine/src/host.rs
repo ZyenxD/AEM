@@ -79,6 +79,8 @@ pub struct HostInfo {
     pub arch: HostArch,
     pub preferred_abi: Abi,
     pub total_ram_bytes: u64,
+    /// Logical processors available to this process; compared against `hw.cpu.ncore`.
+    pub cpu_cores: u32,
 }
 
 pub fn detect() -> HostInfo {
@@ -92,11 +94,17 @@ pub fn detect() -> HostInfo {
     let mut sys = sysinfo::System::new();
     sys.refresh_memory();
 
+    // Respects cgroup limits and affinity masks; logical processors, like hw.cpu.ncore.
+    let cpu_cores = std::thread::available_parallelism()
+        .map(|n| n.get() as u32)
+        .unwrap_or(2);
+
     HostInfo {
         os,
         arch,
         preferred_abi,
         total_ram_bytes: sys.total_memory(),
+        cpu_cores,
     }
 }
 

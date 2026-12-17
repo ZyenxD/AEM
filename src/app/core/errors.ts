@@ -53,6 +53,21 @@ const RULES: Array<{ match: RegExp; message: string; suggestion: string | null }
     suggestion: 'Finish setup first.',
   },
   {
+    match: /stop the device before changing/i,
+    message: 'Stop the device before changing its settings.',
+    suggestion: 'Settings are read when the device starts, so they can only change while it is stopped.',
+  },
+  {
+    match: /storage can only be increased/i,
+    message: "Storage can't be made smaller on a device that has been used.",
+    suggestion: 'Choose the same size or larger, or create a new device.',
+  },
+  {
+    match: /must be at least|needs at least one|unknown (graphics mode|network)/i,
+    message: 'One of the settings has a value the emulator cannot use.',
+    suggestion: 'Check the advanced settings and try again.',
+  },
+  {
     match: /is not running/i,
     message: 'That device has already stopped.',
     suggestion: null,

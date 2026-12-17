@@ -64,8 +64,8 @@ macOS, and a certificate on Windows.
 ### Logs
 
 The app writes `avdhub.log` to its log folder (on macOS
-`~/Library/Logs/com.neycasilla.aem`, on Windows
-`%LOCALAPPDATA%\com.neycasilla.aem\logs`). Attach it to bug reports, along with
+`~/Library/Logs/com.neighapps.aem`, on Windows
+`%LOCALAPPDATA%\com.neighapps.aem\logs`). Attach it to bug reports, along with
 the text from the **Copy diagnostics** button at the bottom of the Devices screen.
 
 ## How it works

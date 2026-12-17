@@ -52,6 +52,16 @@
         }
       </div>
 
+      <button type="button" class="disclosure" [attr.aria-expanded]="showAdvanced()"
+              (click)="showAdvanced.set(!showAdvanced())">
+        {{ showAdvanced() ? '▾' : '▸' }} Advanced settings
+      </button>
+
+      @if (showAdvanced()) {
+        <app-device-settings-form [value]="advanced()" [host]="host()"
+                                  (changed)="patchAdvanced($event)" />
+      }
+
       @if (selectedImage(); as image) {
         @if (!image.installed) {
           <p class="note">{{ image.androidName }} needs a {{ image.sizeMb }} MB download the first time.</p>

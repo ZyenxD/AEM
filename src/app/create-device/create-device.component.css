@@ -6,3 +6,8 @@ fieldset { border: 1px solid var(--panel); border-radius: var(--radius); display
 
 .empty-inline { display: grid; gap: 6px; justify-items: start; }
 .empty-inline p { margin: 0; }
+
+.disclosure {
+  justify-self: start; background: transparent; border: 0; padding: 0;
+  color: var(--accent);
+}

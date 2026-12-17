@@ -1,0 +1,3 @@
+form { display: grid; gap: 16px; }
+label { display: grid; gap: 6px; }
+p { margin: 0; }

@@ -13,6 +13,8 @@ pub struct DeviceProfile {
     pub ram_mb: u32,
     pub heap_mb: u32,
     pub storage_mb: u32,
+    /// Written as `hw.cpu.ncore`.
+    pub cores: u32,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -26,6 +28,7 @@ fn profile(
     ram_mb: u32,
     heap_mb: u32,
     storage_mb: u32,
+    cores: u32,
 ) -> DeviceProfile {
     DeviceProfile {
         id: id.into(),
@@ -38,6 +41,7 @@ fn profile(
         ram_mb,
         heap_mb,
         storage_mb,
+        cores,
     }
 }
 
@@ -54,6 +58,7 @@ pub fn builtin() -> Vec<DeviceProfile> {
             2048,
             512,
             6144,
+            4,
         ),
         profile(
             "phone_large",
@@ -65,6 +70,7 @@ pub fn builtin() -> Vec<DeviceProfile> {
             3072,
             512,
             8192,
+            4,
         ),
         profile(
             "phone_small",
@@ -76,6 +82,7 @@ pub fn builtin() -> Vec<DeviceProfile> {
             2048,
             384,
             4096,
+            2,
         ),
         profile(
             "tablet",
@@ -87,6 +94,7 @@ pub fn builtin() -> Vec<DeviceProfile> {
             4096,
             768,
             8192,
+            4,
         ),
         profile(
             "foldable",
@@ -98,6 +106,7 @@ pub fn builtin() -> Vec<DeviceProfile> {
             4096,
             768,
             8192,
+            4,
         ),
         profile(
             "tv",
@@ -109,6 +118,7 @@ pub fn builtin() -> Vec<DeviceProfile> {
             2048,
             512,
             4096,
+            2,
         ),
     ]
 }

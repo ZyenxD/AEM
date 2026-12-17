@@ -102,6 +102,7 @@ pub async fn create_device(
     display_name: String,
     profile_id: String,
     package_path: String,
+    settings: Option<engine::avd::AvdPatch>,
 ) -> Result<DeviceDto, String> {
     let sdk = state.sdk()?;
     tauri::async_runtime::spawn_blocking(move || {
@@ -117,8 +118,19 @@ pub async fn create_device(
             .find(|i| i.package_path == package_path)
             .ok_or_else(|| "that Android version is not installed yet".to_string())?;
 
-        let avd = engine::avd::create(&avd_home, &sdk, &display_name, &profile, &image)
+        let mut avd = engine::avd::create(&avd_home, &sdk, &display_name, &profile, &image)
             .map_err(|e| e.to_string())?;
+
+        // Advanced settings: create from the profile, then patch, so creating
+        // and editing go through exactly the same code.
+        if let Some(overrides) = settings {
+            if let Err(e) = engine::avd::update(&mut avd, overrides) {
+                // Don't leave a half-configured device behind.
+                let _ = engine::avd::delete(&avd_home, &avd);
+                return Err(e.to_string());
+            }
+        }
+
         Ok(DeviceDto::from_avd(&avd, None))
     })
     .await
@@ -138,27 +150,50 @@ pub async fn delete_device(state: State<'_, AppState>, name: String) -> Result<(
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn update_device(
     state: State<'_, AppState>,
     name: String,
-    ram_mb: Option<u32>,
-    storage_mb: Option<u32>,
     display_name: Option<String>,
+    ram_mb: Option<u32>,
+    heap_mb: Option<u32>,
+    storage_mb: Option<u32>,
+    cores: Option<u32>,
+    sdcard_mb: Option<u32>,
+    gpu_mode: Option<String>,
+    network_speed: Option<String>,
+    network_latency: Option<String>,
+    cold_boot: Option<bool>,
 ) -> Result<DeviceDto, String> {
-    let _ = state.sdk()?;
+    let sdk = state.sdk()?;
     tauri::async_runtime::spawn_blocking(move || {
         let avd_home = avd_home()?;
         let mut avd = engine::avd::find(&avd_home, &name).map_err(|e| e.to_string())?;
+
+        // The config is read when the emulator starts, so editing a running
+        // device changes nothing the user can see and loses the edit on exit.
+        if engine::process::is_running(&sdk, &name) {
+            return Err("Stop the device before changing its settings.".to_string());
+        }
+
         engine::avd::update(
             &mut avd,
             engine::avd::AvdPatch {
-                ram_mb,
-                storage_mb,
                 display_name,
+                ram_mb,
+                heap_mb,
+                storage_mb,
+                cores,
+                sdcard_mb,
+                gpu_mode,
+                network_speed,
+                network_latency,
+                cold_boot,
                 ..Default::default()
             },
         )
         .map_err(|e| e.to_string())?;
+        log::info!("updated settings of {name}");
         Ok(DeviceDto::from_avd(&avd, None))
     })
     .await

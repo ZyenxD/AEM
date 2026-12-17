@@ -1,5 +1,5 @@
 <header class="bar">
-  <h1>Devices 1</h1>
+  <h1>Devices</h1>
   <a routerLink="/devices/new" class="primary">New device</a>
 </header>
 
@@ -45,6 +45,10 @@
         } @else {
           <button class="primary" (click)="launch(device)" [disabled]="busy() === device.name">Start</button>
         }
+        <button [routerLink]="['/devices', device.name, 'edit']" [disabled]="device.running"
+                [title]="device.running ? 'Stop the device to change its settings' : 'Change settings'">
+          Edit
+        </button>
         <button class="danger" (click)="confirmingDelete.set(device.name)">Delete</button>
       </div>
     </li>

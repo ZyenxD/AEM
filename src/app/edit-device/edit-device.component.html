@@ -1,0 +1,44 @@
+<header class="bar">
+  <h1>Device settings</h1>
+</header>
+
+<app-error [error]="error()" />
+
+@if (device(); as d) {
+  <form (submit)="$event.preventDefault(); save()">
+    <label>
+      Name
+      <input name="displayName" [value]="draft().displayName ?? ''"
+             (input)="setName($any($event.target).value)" />
+    </label>
+
+    <p class="muted small">
+      {{ d.androidName ?? 'Android' }}@if (d.tag) { · {{ d.tag }} }
+      @if (d.width && d.height) { · {{ d.width }}×{{ d.height }} }
+    </p>
+
+    @if (d.running) {
+      <p class="note">
+        This device is running. Stop it before changing its settings — they are read when it starts.
+      </p>
+    }
+
+    <app-device-settings-form [value]="draft()" [host]="host()" (changed)="patch($event)" />
+
+    @if (willColdBoot()) {
+      <p class="note">
+        Changing memory, cores or storage clears this device's saved state, so it will
+        start from cold next time. Your apps and files are kept.
+      </p>
+    }
+
+    <div class="actions">
+      <button type="button" (click)="cancel()">Cancel</button>
+      <button type="submit" class="primary" [disabled]="!canSave()">
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </form>
+} @else {
+  <p class="muted">Loading…</p>
+}

@@ -1,13 +1,17 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { DevicesStore } from '../core/devices.store';
 import { friendly, type FriendlyError } from '../core/errors';
 import type {
-  DeviceProfile, InstallFinished, InstallProgress, License, SystemImage,
+  DeviceProfile, DeviceSettings, InstallFinished, InstallProgress, License, SetupStatus,
+  SystemImage,
 } from '../core/models';
 import { TauriService } from '../core/tauri.service';
+import {
+  DeviceSettingsFormComponent, settingsValid,
+} from '../shared/device-settings-form.component';
 import { ErrorComponent } from '../shared/error.component';
 import { InstallProgressComponent } from '../shared/install-progress.component';
 import { LicenceStepComponent } from '../shared/licence-step.component';
@@ -17,7 +21,10 @@ type Step = 'form' | 'licence' | 'installing' | 'creating';
 
 @Component({
   selector: 'app-create-device',
-  imports: [FormsModule, ErrorComponent, InstallProgressComponent, LicenceStepComponent],
+  imports: [
+    FormsModule, DeviceSettingsFormComponent, ErrorComponent, InstallProgressComponent,
+    LicenceStepComponent,
+  ],
   templateUrl: './create-device.component.html',
   styleUrl: './create-device.component.css',
 })
@@ -39,6 +46,18 @@ export class CreateDeviceComponent implements OnInit {
   readonly profileId = signal('phone');
   readonly packagePath = signal<string | null>(null);
 
+  /** Advanced settings: closed by default, prefilled from the chosen profile. */
+  readonly showAdvanced = signal(false);
+  readonly advanced = signal<DeviceSettings>({});
+  /** Host limits for the over-allocation warnings; null until loaded. */
+  readonly host = signal<SetupStatus | null>(null);
+
+  /** Reset the advanced fields whenever the profile changes. */
+  private readonly syncAdvanced = effect(() => {
+    const p = this.profiles().find((x) => x.id === this.profileId());
+    if (p) this.advanced.set({ ramMb: p.ramMb, cores: p.cores, storageMb: p.storageMb });
+  });
+
   readonly licences = signal<License[]>([]);
   readonly progress = signal<InstallProgress | null>(null);
 
@@ -49,7 +68,11 @@ export class CreateDeviceComponent implements OnInit {
   );
 
   readonly canSubmit = computed(
-    () => this.name().trim().length > 0 && this.packagePath() !== null && this.step() === 'form',
+    () =>
+      this.name().trim().length > 0 &&
+      this.packagePath() !== null &&
+      this.step() === 'form' &&
+      (!this.showAdvanced() || settingsValid(this.advanced())),
   );
 
   constructor() {
@@ -80,7 +103,13 @@ export class CreateDeviceComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.profiles.set(await this.tauri.listProfiles());
+    // Only feeds the warnings: a failure here must not block creating a device.
+    this.tauri.getSetupStatus().then((s) => this.host.set(s), () => {});
     await this.loadImages();
+  }
+
+  patchAdvanced(change: Partial<DeviceSettings>): void {
+    this.advanced.update((a) => ({ ...a, ...change }));
   }
 
   /** `force` goes back to Google even if a catalog is already cached. */
@@ -166,7 +195,12 @@ export class CreateDeviceComponent implements OnInit {
   private async finishCreate(): Promise<void> {
     this.step.set('creating');
     try {
-      await this.tauri.createDevice(this.name().trim(), this.profileId(), this.packagePath()!);
+      await this.tauri.createDevice(
+        this.name().trim(),
+        this.profileId(),
+        this.packagePath()!,
+        this.showAdvanced() ? this.advanced() : undefined,
+      );
       await this.store.refresh();
       void this.router.navigate(['/devices']);
     } catch (e) {

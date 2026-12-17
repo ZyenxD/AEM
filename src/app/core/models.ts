@@ -9,6 +9,15 @@ export interface Device {
   abi: string | null;
   tag: string | null;
   ramMb: number | null;
+  heapMb: number | null;
+  storageMb: number | null;
+  cores: number | null;
+  sdcardMb: number | null;
+  gpuMode: string | null;
+  networkSpeed: string | null;
+  networkLatency: string | null;
+  coldBoot: boolean;
+  density: number | null;
   width: number | null;
   height: number | null;
   playStore: boolean;
@@ -34,6 +43,9 @@ export interface DeviceProfile {
   width: number;
   height: number;
   ramMb: number;
+  heapMb: number;
+  storageMb: number;
+  cores: number;
 }
 
 export interface License {
@@ -52,6 +64,29 @@ export interface SetupStatus {
   freeDiskGb: number | null;
   ready: boolean;
   platformWarning: string | null;
+  totalRamMb: number;
+  cpuCores: number;
+}
+
+export type GpuMode = 'auto' | 'host' | 'swiftshader_indirect' | 'off';
+export type NetworkSpeed = 'full' | 'lte' | 'hsdpa' | 'umts' | 'edge' | 'gprs' | 'gsm';
+export type NetworkLatency = 'none' | 'umts' | 'edge' | 'gprs';
+
+/**
+ * Mirrors engine::avd::AvdPatch. An omitted key arrives as None, which the
+ * engine reads as "leave this alone" — so send only what changed.
+ */
+export interface DeviceSettings {
+  displayName?: string;
+  ramMb?: number;
+  heapMb?: number;
+  storageMb?: number;
+  cores?: number;
+  sdcardMb?: number;
+  gpuMode?: GpuMode;
+  networkSpeed?: NetworkSpeed;
+  networkLatency?: NetworkLatency;
+  coldBoot?: boolean;
 }
 
 export type InstallStage = 'downloading' | 'verifying' | 'unpacking' | 'finished';

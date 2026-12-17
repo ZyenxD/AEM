@@ -12,6 +12,11 @@ export const routes: Routes = [
       import('./create-device/create-device.component').then((m) => m.CreateDeviceComponent),
   },
   {
+    path: 'devices/:name/edit',
+    loadComponent: () =>
+      import('./edit-device/edit-device.component').then((m) => m.EditDeviceComponent),
+  },
+  {
     path: 'setup',
     loadComponent: () => import('./setup/setup.component').then((m) => m.SetupComponent),
   },

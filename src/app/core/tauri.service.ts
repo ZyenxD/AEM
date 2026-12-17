@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 
 import type {
-  AccelReport, Device, DeviceProfile, InstallFinished, InstallProgress,
+  AccelReport, Device, DeviceProfile, DeviceSettings, InstallFinished, InstallProgress,
   License, SetupStatus, SpaceCheck, SystemImage,
 } from './models';
 
@@ -38,14 +38,18 @@ export class TauriService {
     return invoke<Device[]>('list_devices');
   }
 
-  createDevice(displayName: string, profileId: string, packagePath: string): Promise<Device> {
-    return invoke<Device>('create_device', { displayName, profileId, packagePath });
+  /** `settings` overrides the profile's values; omit it to use the profile as-is. */
+  createDevice(
+    displayName: string,
+    profileId: string,
+    packagePath: string,
+    settings?: DeviceSettings,
+  ): Promise<Device> {
+    return invoke<Device>('create_device', { displayName, profileId, packagePath, settings });
   }
 
-  updateDevice(
-    name: string,
-    changes: { ramMb?: number; storageMb?: number; displayName?: string },
-  ): Promise<Device> {
+  /** Omitted keys are left unchanged on disk. */
+  updateDevice(name: string, changes: DeviceSettings): Promise<Device> {
     return invoke<Device>('update_device', { name, ...changes });
   }
 
