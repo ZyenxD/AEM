@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "aem",
-  "version": "0.2.3",
+  "productName": "AEM",
+  "version": "0.3.0",
   "identifier": "com.neighapps.aem",
   "build": {
     "beforeDevCommand": "npm run start",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "aem",
+        "title": "AEM: Android Emulator Manager",
         "width": 800,
         "height": 600
       }
@@ -27,6 +27,12 @@
     "copyright": "Copyright © 2026 NeighApps",
     "targets": "all",
     "createUpdaterArtifacts": true,
+    "windows": {
+      "nsis": {
+        "languages": ["English", "SpanishInternational"],
+        "displayLanguageSelector": false
+      }
+    },
     "macOS": {
       "dmg": {
         "background": "./images/dmg-background.tiff",

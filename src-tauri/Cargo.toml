@@ -1,6 +1,6 @@
 [package]
 name = "aem"
-version = "0.2.3"
+version = "0.3.0"
 description = "A Tauri App"
 authors = ["NeighApps"]
 edition = "2021"

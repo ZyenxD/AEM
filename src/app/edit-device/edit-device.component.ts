@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { DevicesStore } from '../core/devices.store';
 import { friendly, type FriendlyError } from '../core/errors';
+import { TranslatePipe } from '../core/i18n/i18n';
 import type { Device, DeviceSettings, SetupStatus } from '../core/models';
 import { TauriService } from '../core/tauri.service';
 import {
@@ -27,7 +28,7 @@ function settingsOf(d: Device): DeviceSettings {
 
 @Component({
   selector: 'app-edit-device',
-  imports: [DeviceSettingsFormComponent, ErrorComponent],
+  imports: [DeviceSettingsFormComponent, ErrorComponent, TranslatePipe],
   templateUrl: './edit-device.component.html',
   styleUrl: './edit-device.component.css',
 })

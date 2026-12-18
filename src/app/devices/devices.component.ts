@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { DevicesStore } from '../core/devices.store';
 import { friendly, type FriendlyError } from '../core/errors';
+import { TranslatePipe, translate } from '../core/i18n/i18n';
 import type { AccelReport, Device } from '../core/models';
 import { TauriService } from '../core/tauri.service';
 import { AccelPanelComponent } from '../shared/accel-panel.component';
@@ -10,7 +11,7 @@ import { ErrorComponent } from '../shared/error.component';
 
 @Component({
   selector: 'app-devices',
-  imports: [RouterLink, AccelPanelComponent, ErrorComponent],
+  imports: [RouterLink, AccelPanelComponent, ErrorComponent, TranslatePipe],
   templateUrl: './devices.component.html',
   styleUrl: './devices.component.css',
 })
@@ -143,9 +144,9 @@ export class DevicesComponent implements OnInit, OnDestroy {
   }
 
   statusLabel(device: Device): string {
-    if (this.stopping().has(device.name) && device.running) return 'Stopping…';
-    if (device.booted) return 'Running';
-    if (device.running) return 'Starting…';
-    return 'Stopped';
+    if (this.stopping().has(device.name) && device.running) return translate('devices.statusStopping');
+    if (device.booted) return translate('devices.statusRunning');
+    if (device.running) return translate('devices.statusStarting');
+    return translate('devices.statusStopped');
   }
 }

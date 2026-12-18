@@ -1,15 +1,18 @@
 <main class="container">
   @if (updates.available(); as update) {
     <div class="update-banner">
-      <span>AEM {{ update.version }} is available.</span>
+      <span>{{ 'update.available' | t: { version: update.version } }}</span>
       <button class="primary" (click)="updates.installNow()" [disabled]="updates.installing()">
-        {{ updates.installing() ? 'Installing…' : 'Update and restart' }}
+        {{ (updates.installing() ? 'update.installing' : 'update.install') | t }}
       </button>
-      <button (click)="updates.dismiss()" [disabled]="updates.installing()">Later</button>
+      <button (click)="updates.dismiss()" [disabled]="updates.installing()">{{ 'update.later' | t }}</button>
       @if (updates.error(); as error) {
         <span class="error small">{{ error }}</span>
       }
     </div>
   }
   <router-outlet />
+  <footer class="app-footer">
+    <app-language-picker />
+  </footer>
 </main>

@@ -9,3 +9,5 @@
   padding: 10px 14px; margin-bottom: 16px;
 }
 .update-banner span:first-child { flex: 1; }
+
+.app-footer { display: flex; justify-content: flex-end; margin-top: 24px; }

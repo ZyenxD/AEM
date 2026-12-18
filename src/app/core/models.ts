@@ -63,6 +63,7 @@ export interface SetupStatus {
   osLabel: string;
   freeDiskGb: number | null;
   ready: boolean;
+  /** A code, e.g. 'windowsArm'; the UI holds the sentence. */
   platformWarning: string | null;
   totalRamMb: number;
   cpuCores: number;
@@ -120,6 +121,8 @@ export type AccelStatus =
   | 'emulatorMissing' | 'unknown';
 
 export interface FixStep {
+  /** Translation code; `title` and `detail` are the English fallback. */
+  id: string;
   title: string;
   detail: string;
   command: string | null;
@@ -128,6 +131,8 @@ export interface FixStep {
 
 export interface AccelReport {
   status: AccelStatus;
+  /** Translation code for `summary`. */
+  key: string;
   summary: string;
   rawMessage: string;
   fixSteps: FixStep[];

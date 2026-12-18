@@ -1,33 +1,30 @@
 <section class="setup">
-  <h1>Welcome to AEM</h1>
-  <p>Run Android on your computer — no Android Studio required.</p>
+  <h1>{{ 'setup.welcome' | t }}</h1>
+  <p>{{ 'setup.tagline' | t }}</p>
 
   @if (status(); as s) {
     <dl class="facts">
-      <dt>Your computer</dt><dd>{{ s.osLabel }} · {{ s.abiLabel }}</dd>
-      <dt>Install location</dt><dd>{{ s.sdkRoot }}</dd>
-      @if (s.freeDiskGb !== null) { <dt>Free space</dt><dd>{{ s.freeDiskGb }} GB</dd> }
+      <dt>{{ 'setup.yourComputer' | t }}</dt><dd>{{ s.osLabel }} · {{ s.abiLabel }}</dd>
+      <dt>{{ 'setup.installLocation' | t }}</dt><dd>{{ s.sdkRoot }}</dd>
+      @if (s.freeDiskGb !== null) { <dt>{{ 'setup.freeSpace' | t }}</dt><dd>{{ 'setup.freeSpaceValue' | t: { gb: s.freeDiskGb } }}</dd> }
     </dl>
-    @if (s.platformWarning) { <p class="note">{{ s.platformWarning }}</p> }
+    @if (s.platformWarning; as code) { <p class="note">{{ platformWarning(code) }}</p> }
   }
 
   @switch (step()) {
     @case ('intro') {
-      <p>AEM needs to download the Android emulator (about 400 MB) before it can create devices.</p>
+      <p>{{ 'setup.intro' | t }}</p>
       @if (catalogFailed()) {
         <div class="empty-inline">
-          <p>Couldn't reach Google's download server.</p>
-          <p class="muted">
-            AEM downloads the emulator from Google, so this step needs an internet connection.
-            Check your connection and try again.
-          </p>
+          <p>{{ 'setup.catalogFailed' | t }}</p>
+          <p class="muted">{{ 'setup.catalogFailedHint' | t }}</p>
           <button class="primary" (click)="getStarted()" [disabled]="working()">
-            {{ working() ? 'Trying…' : 'Try again' }}
+            {{ (working() ? 'setup.trying' : 'common.tryAgain') | t }}
           </button>
         </div>
       } @else {
         <button class="primary" (click)="getStarted()" [disabled]="working()">
-          {{ working() ? 'Checking…' : 'Get started' }}
+          {{ (working() ? 'setup.checking' : 'setup.getStarted') | t }}
         </button>
       }
     }
@@ -45,6 +42,6 @@
     }
   }
 
-  @if (notice(); as n) { <p class="muted">{{ n }}</p> }
+  @if (notice(); as n) { <p class="muted">{{ n | t }}</p> }
   <app-error [error]="error()" />
 </section>

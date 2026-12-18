@@ -1,5 +1,5 @@
 <header class="bar">
-  <h1>Device settings</h1>
+  <h1>{{ 'edit.title' | t }}</h1>
 </header>
 
 <app-error [error]="error()" />
@@ -7,7 +7,7 @@
 @if (device(); as d) {
   <form (submit)="$event.preventDefault(); save()">
     <label>
-      Name
+      {{ 'create.name' | t }}
       <input name="displayName" [value]="draft().displayName ?? ''"
              (input)="setName($any($event.target).value)" />
     </label>
@@ -18,27 +18,22 @@
     </p>
 
     @if (d.running) {
-      <p class="note">
-        This device is running. Stop it before changing its settings — they are read when it starts.
-      </p>
+      <p class="note">{{ 'edit.runningNote' | t }}</p>
     }
 
     <app-device-settings-form [value]="draft()" [host]="host()" (changed)="patch($event)" />
 
     @if (willColdBoot()) {
-      <p class="note">
-        Changing memory, cores or storage clears this device's saved state, so it will
-        start from cold next time. Your apps and files are kept.
-      </p>
+      <p class="note">{{ 'edit.coldBootNote' | t }}</p>
     }
 
     <div class="actions">
-      <button type="button" (click)="cancel()">Cancel</button>
+      <button type="button" (click)="cancel()">{{ 'common.cancel' | t }}</button>
       <button type="submit" class="primary" [disabled]="!canSave()">
-        {{ saving() ? 'Saving…' : 'Save' }}
+        {{ (saving() ? 'common.saving' : 'common.save') | t }}
       </button>
     </div>
   </form>
 } @else {
-  <p class="muted">Loading…</p>
+  <p class="muted">{{ 'common.loading' | t }}</p>
 }

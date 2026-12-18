@@ -1,29 +1,30 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, input, output, signal } from '@angular/core';
 
+import { TranslatePipe } from '../core/i18n/i18n';
 import type { InstallProgress } from '../core/models';
 
 @Component({
   selector: 'app-install-progress',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, TranslatePipe],
   template: `
     @if (progress(); as p) {
-      <p>{{ p.label }} <span class="muted">({{ p.index }} of {{ p.total }})</span></p>
+      <p>{{ p.label }} <span class="muted">{{ 'install.position' | t: { index: p.index, total: p.total } }}</span></p>
       <progress [value]="p.percent" max="100"></progress>
       <p class="muted">
         @switch (p.stage) {
-          @case ('downloading') { {{ p.percent }}% — {{ p.doneBytes / 1048576 | number: '1.0-0' }} MB }
-          @case ('verifying') { Checking the download… }
-          @case ('unpacking') { Unpacking… }
-          @case ('finished') { Done }
+          @case ('downloading') { {{ 'install.downloaded' | t: { percent: p.percent, mb: (p.doneBytes / 1048576 | number: '1.0-0') } }} }
+          @case ('verifying') { {{ 'install.verifying' | t }} }
+          @case ('unpacking') { {{ 'install.unpacking' | t }} }
+          @case ('finished') { {{ 'install.done' | t }} }
         }
       </p>
     } @else {
-      <p class="muted">Starting…</p>
+      <p class="muted">{{ 'install.starting' | t }}</p>
     }
     <div class="actions">
       <button type="button" (click)="onCancel()" [disabled]="cancelling()">
-        {{ cancelling() ? 'Stopping…' : 'Cancel' }}
+        {{ (cancelling() ? 'install.stopping' : 'common.cancel') | t }}
       </button>
     </div>
   `,

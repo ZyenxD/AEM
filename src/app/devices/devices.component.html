@@ -1,10 +1,10 @@
 <header class="bar">
-  <h1>Devices</h1>
-  <a routerLink="/devices/new" class="primary">New device</a>
+  <h1>{{ 'devices.title' | t }}</h1>
+  <a routerLink="/devices/new" class="primary">{{ 'devices.newDevice' | t }}</a>
 </header>
 
 @if (store.loading() && store.devices().length === 0) {
-  <p class="muted">Loading…</p>
+  <p class="muted">{{ 'common.loading' | t }}</p>
 }
 
 <app-error [error]="store.error()" />
@@ -17,9 +17,9 @@
 
 @if (store.isEmpty()) {
   <section class="empty">
-    <h2>No devices yet</h2>
-    <p>Create one to run Android on your computer.</p>
-    <a routerLink="/devices/new" class="primary">Create your first device</a>
+    <h2>{{ 'devices.emptyTitle' | t }}</h2>
+    <p>{{ 'devices.emptyBody' | t }}</p>
+    <a routerLink="/devices/new" class="primary">{{ 'devices.emptyCta' | t }}</a>
   </section>
 }
 
@@ -41,31 +41,31 @@
 
       <div class="actions">
         @if (device.running) {
-          <button (click)="stop(device)" [disabled]="busy() === device.name">Stop</button>
+          <button (click)="stop(device)" [disabled]="busy() === device.name">{{ 'devices.stop' | t }}</button>
         } @else {
-          <button class="primary" (click)="launch(device)" [disabled]="busy() === device.name">Start</button>
+          <button class="primary" (click)="launch(device)" [disabled]="busy() === device.name">{{ 'devices.start' | t }}</button>
         }
         <button [routerLink]="['/devices', device.name, 'edit']" [disabled]="device.running"
-                [title]="device.running ? 'Stop the device to change its settings' : 'Change settings'">
-          Edit
+                [title]="(device.running ? 'devices.editHintRunning' : 'devices.editHint') | t">
+          {{ 'common.edit' | t }}
         </button>
-        <button class="danger" (click)="confirmingDelete.set(device.name)">Delete</button>
+        <button class="danger" (click)="confirmingDelete.set(device.name)">{{ 'common.delete' | t }}</button>
       </div>
     </li>
 
     @if (confirmingDelete() === device.name) {
       <li class="confirm">
-        Delete “{{ device.displayName }}” and everything on it?
-        <button class="danger" (click)="confirmDelete(device)">Delete</button>
-        <button (click)="confirmingDelete.set(null)">Cancel</button>
+        {{ 'devices.confirmDelete' | t: { name: device.displayName } }}
+        <button class="danger" (click)="confirmDelete(device)">{{ 'common.delete' | t }}</button>
+        <button (click)="confirmingDelete.set(null)">{{ 'common.cancel' | t }}</button>
       </li>
     }
   }
 </ul>
 
 <footer class="diagnostics">
-  <button (click)="copyDiagnostics()">{{ copied() ? 'Copied' : 'Copy diagnostics' }}</button>
+  <button (click)="copyDiagnostics()">{{ (copied() ? 'common.copied' : 'devices.copyDiagnostics') | t }}</button>
   <span class="muted small">
-    Copies your setup details (including folder paths) so you can paste them into a bug report.
+    {{ 'devices.diagnosticsHint' | t }}
   </span>
 </footer>

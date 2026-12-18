@@ -1,17 +1,17 @@
-If macOS says "aem is damaged and can't be opened"
+If macOS says "AEM is damaged and can't be opened"
 ==================================================
 
 AEM is not damaged. It isn't signed by Apple yet, so macOS blocks it the
 first time you open it. To fix that:
 
-1. Drag aem onto the Applications folder, if you haven't already.
+1. Drag AEM onto the Applications folder, if you haven't already.
 
 2. Open Terminal: press Command+Space, type Terminal, and press Enter.
 
 3. Copy the line below, paste it into Terminal, and press Enter:
 
-xattr -cr /Applications/aem.app
+xattr -cr /Applications/AEM.app
 
-4. Open aem again. You only need to do this once.
+4. Open AEM again. You only need to do this once.
 
 More help: https://github.com/ZyenxD/aem#installing

@@ -39,16 +39,16 @@ For emulators started by other tools, remove the stale copy from your PATH.
 
 The builds are not code-signed yet, so both platforms warn you the first time.
 
-**macOS** reports *"aem.app is damaged and can't be opened. You should move it to
+**macOS** reports *"AEM.app is damaged and can't be opened. You should move it to
 the Trash."* The app is not damaged. That is what Gatekeeper says about any app
 downloaded without an Apple Developer signature, and right-click → Open does not
 clear it. To install:
 
-1. Open the `.dmg` and drag **aem** to your Applications folder.
+1. Open the `.dmg` and drag **AEM** to your Applications folder.
 2. Run this once in Terminal:
 
    ```bash
-   xattr -dr com.apple.quarantine /Applications/aem.app
+   xattr -dr com.apple.quarantine /Applications/AEM.app
    ```
 
 3. Open the app normally.
@@ -67,6 +67,18 @@ The app writes `avdhub.log` to its log folder (on macOS
 `~/Library/Logs/com.neighapps.aem`, on Windows
 `%LOCALAPPDATA%\com.neighapps.aem\logs`). Attach it to bug reports, along with
 the text from the **Copy diagnostics** button at the bottom of the Devices screen.
+
+Versions before 0.3.0 used the identifier `com.neycasilla.aem`, so on 0.2.x the
+folder is `~/Library/Logs/com.neycasilla.aem` (macOS) or
+`%LOCALAPPDATA%\com.neycasilla.aem\logs` (Windows).
+
+### Upgrading from 0.2.x
+
+0.3.0 changed the app's name and internal identifier, so 0.2.x does not update
+to it automatically. Install 0.3.0 by hand, then remove the old copy: on macOS
+drag `aem.app` to the Trash (the new one is `AEM.app`); on Windows uninstall
+"aem" from Settings → Apps. Your devices and downloaded Android versions live
+outside the app and are picked up by the new version. This is a one-time break.
 
 ## How it works
 

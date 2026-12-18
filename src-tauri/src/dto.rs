@@ -156,7 +156,8 @@ pub struct SetupStatusDto {
     pub os_label: String,
     pub free_disk_gb: Option<u64>,
     pub ready: bool,
-    /// Shown on the setup screen for platforms we have not tested.
+    /// Code for a warning shown on the setup screen for platforms we have not
+    /// tested; the UI holds the sentence in each language. Today: "windowsArm".
     pub platform_warning: Option<String>,
     /// Host limits, so device settings can warn about over-allocating.
     pub total_ram_mb: u64,
@@ -188,10 +189,7 @@ impl SetupStatusDto {
 /// Windows on ARM is untested: say so rather than let it fail confusingly.
 pub fn platform_warning(host: &HostInfo) -> Option<String> {
     use engine::host::{HostArch, HostOs};
-    (host.os == HostOs::Windows && host.arch == HostArch::Aarch64).then(|| {
-        "Windows on ARM has not been tested yet. Things may not work; please report what happens."
-            .to_string()
-    })
+    (host.os == HostOs::Windows && host.arch == HostArch::Aarch64).then(|| "windowsArm".to_string())
 }
 
 /// Build the image list the "create device" screen shows.

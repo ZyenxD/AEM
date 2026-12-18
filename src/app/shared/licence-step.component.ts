@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 
+import { TranslatePipe } from '../core/i18n/i18n';
 import type { License } from '../core/models';
 
 /**
@@ -8,10 +9,11 @@ import type { License } from '../core/models';
  */
 @Component({
   selector: 'app-licence-step',
+  imports: [TranslatePipe],
   template: `
     <section class="licence">
-      <h2>Google's terms</h2>
-      <p class="muted">Android is made by Google. To download it, you need to accept their licence.</p>
+      <h2>{{ 'licence.title' | t }}</h2>
+      <p class="muted">{{ 'licence.intro' | t }}</p>
       @for (licence of licences(); track licence.id) {
         <article>
           <h3>{{ licence.id }}</h3>
@@ -19,8 +21,8 @@ import type { License } from '../core/models';
         </article>
       }
       <div class="actions">
-        <button type="button" (click)="back.emit()">Back</button>
-        <button type="button" class="primary" (click)="accept.emit()">Accept and download</button>
+        <button type="button" (click)="back.emit()">{{ 'common.back' | t }}</button>
+        <button type="button" class="primary" (click)="accept.emit()">{{ 'licence.accept' | t }}</button>
       </div>
     </section>
   `,

@@ -2,6 +2,7 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { friendly, type FriendlyError } from '../core/errors';
+import { type MessageKey, TranslatePipe, translateOr } from '../core/i18n/i18n';
 import type {
   AccelReport, InstallFinished, InstallProgress, License, SetupStatus,
 } from '../core/models';
@@ -15,7 +16,10 @@ type Step = 'intro' | 'licence' | 'installing' | 'accel';
 
 @Component({
   selector: 'app-setup',
-  imports: [AccelPanelComponent, ErrorComponent, InstallProgressComponent, LicenceStepComponent],
+  imports: [
+    AccelPanelComponent, ErrorComponent, InstallProgressComponent, LicenceStepComponent,
+    TranslatePipe,
+  ],
   templateUrl: './setup.component.html',
   styleUrl: './setup.component.css',
 })
@@ -28,7 +32,7 @@ export class SetupComponent implements OnInit {
   readonly licences = signal<License[]>([]);
   readonly progress = signal<InstallProgress | null>(null);
   readonly error = signal<FriendlyError | null>(null);
-  readonly notice = signal<string | null>(null);
+  readonly notice = signal<MessageKey | null>(null);
   readonly accelReport = signal<AccelReport | null>(null);
   /** The package list could not be fetched: almost always no internet connection. */
   readonly catalogFailed = signal(false);
@@ -48,7 +52,7 @@ export class SetupComponent implements OnInit {
       (r: InstallFinished) => {
         if (this.step() !== 'installing') return;
         if (r.cancelled) {
-          this.notice.set('Download stopped. You can start again whenever you like.');
+          this.notice.set('setup.downloadStopped');
           this.step.set('intro');
         } else if (r.ok) {
           void this.afterInstall();
@@ -59,6 +63,12 @@ export class SetupComponent implements OnInit {
       },
       destroyRef,
     );
+  }
+
+  /** The engine sends a code (e.g. "windowsArm"); the sentence lives in the dictionaries. */
+  platformWarning(code: string): string {
+    const key = 'setup.platform' + code.charAt(0).toUpperCase() + code.slice(1);
+    return translateOr(key, code);
   }
 
   async ngOnInit(): Promise<void> {

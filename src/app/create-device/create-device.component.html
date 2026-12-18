@@ -1,20 +1,20 @@
 <header class="bar">
-  <h1>New device</h1>
+  <h1>{{ 'create.title' | t }}</h1>
 </header>
 
 <app-error [error]="error()" />
-@if (notice(); as n) { <p class="muted">{{ n }}</p> }
+@if (notice(); as n) { <p class="muted">{{ n | t }}</p> }
 
 @switch (step()) {
   @case ('form') {
     <form (ngSubmit)="submit()">
       <label>
-        Name
+        {{ 'create.name' | t }}
         <input name="name" [ngModel]="name()" (ngModelChange)="name.set($event)" />
       </label>
 
       <fieldset>
-        <legend>Type</legend>
+        <legend>{{ 'create.type' | t }}</legend>
         @for (profile of profiles(); track profile.id) {
           <label class="radio">
             <input type="radio" name="profile" [value]="profile.id"
@@ -27,25 +27,22 @@
 
       <!-- A div, not a label: a label would forward any click on its text to the Try again button. -->
       <div class="field">
-        <span>Android version</span>
+        <span>{{ 'create.androidVersion' | t }}</span>
         @if (loadingImages()) {
-          <span class="muted">Loading available versions…</span>
+          <span class="muted">{{ 'create.loadingVersions' | t }}</span>
         } @else if (imagesFailed()) {
           <div class="empty-inline">
-            <p>Couldn't load the list of Android versions.</p>
-            <p class="muted">
-              AEM downloads it from Google, so this needs an internet connection.
-              Check your connection and try again.
-            </p>
-            <button type="button" (click)="loadImages(true)">Try again</button>
+            <p>{{ 'create.versionsFailed' | t }}</p>
+            <p class="muted">{{ 'create.versionsFailedHint' | t }}</p>
+            <button type="button" (click)="loadImages(true)">{{ 'common.tryAgain' | t }}</button>
           </div>
         } @else {
-          <select name="image" aria-label="Android version"
+          <select name="image" [attr.aria-label]="'create.androidVersion' | t"
                   [ngModel]="packagePath()" (ngModelChange)="packagePath.set($event)">
             @for (image of images(); track image.packagePath) {
               <option [value]="image.packagePath">
                 {{ image.androidName }}@if (image.tagLabel) { · {{ image.tagLabel }} }
-                @if (image.installed) { — installed } @else { — {{ image.sizeMb }} MB download }
+                @if (image.installed) { — {{ 'create.installed' | t }} } @else { — {{ 'create.downloadSize' | t: { size: image.sizeMb } }} }
               </option>
             }
           </select>
@@ -54,7 +51,7 @@
 
       <button type="button" class="disclosure" [attr.aria-expanded]="showAdvanced()"
               (click)="showAdvanced.set(!showAdvanced())">
-        {{ showAdvanced() ? '▾' : '▸' }} Advanced settings
+        {{ showAdvanced() ? '▾' : '▸' }} {{ 'create.advanced' | t }}
       </button>
 
       @if (showAdvanced()) {
@@ -64,13 +61,13 @@
 
       @if (selectedImage(); as image) {
         @if (!image.installed) {
-          <p class="note">{{ image.androidName }} needs a {{ image.sizeMb }} MB download the first time.</p>
+          <p class="note">{{ 'create.needsDownload' | t: { name: image.androidName, size: image.sizeMb } }}</p>
         }
       }
 
       <div class="actions">
-        <button type="button" (click)="cancel()">Cancel</button>
-        <button type="submit" class="primary" [disabled]="!canSubmit()">Create</button>
+        <button type="button" (click)="cancel()">{{ 'common.cancel' | t }}</button>
+        <button type="submit" class="primary" [disabled]="!canSubmit()">{{ 'create.submit' | t }}</button>
       </div>
     </form>
   }
@@ -81,12 +78,12 @@
 
   @case ('installing') {
     <section class="installing">
-      <h2>Downloading</h2>
+      <h2>{{ 'create.downloading' | t }}</h2>
       <app-install-progress [progress]="progress()" (cancel)="cancelInstall()" />
     </section>
   }
 
   @case ('creating') {
-    <p class="muted">Creating your device…</p>
+    <p class="muted">{{ 'create.creating' | t }}</p>
   }
 }

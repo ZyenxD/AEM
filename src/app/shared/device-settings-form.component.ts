@@ -1,31 +1,34 @@
 import { Component, computed, input, output } from '@angular/core';
 
+import { type MessageKey, TranslatePipe, translate } from '../core/i18n/i18n';
 import type { DeviceSettings, SetupStatus } from '../core/models';
 
 interface Choice {
   value: string;
-  label: string;
+  label: MessageKey;
+  /** Shown as-is, for a value we don't offer (a device made elsewhere). */
+  raw?: string;
 }
 
 const GPU_MODES: Choice[] = [
-  { value: 'auto', label: 'Automatic' },
-  { value: 'host', label: 'Hardware — your graphics card' },
-  { value: 'swiftshader_indirect', label: 'Software — slower, more compatible' },
+  { value: 'auto', label: 'settings.gpuAuto' },
+  { value: 'host', label: 'settings.gpuHost' },
+  { value: 'swiftshader_indirect', label: 'settings.gpuSoftware' },
 ];
 
 const NETWORK_SPEEDS: Choice[] = [
-  { value: 'full', label: 'Full' },
-  { value: 'lte', label: 'LTE' },
-  { value: 'hsdpa', label: '3G (HSDPA)' },
-  { value: 'edge', label: 'EDGE' },
-  { value: 'gprs', label: 'GPRS' },
+  { value: 'full', label: 'settings.speedFull' },
+  { value: 'lte', label: 'settings.speedLte' },
+  { value: 'hsdpa', label: 'settings.speedHsdpa' },
+  { value: 'edge', label: 'settings.speedEdge' },
+  { value: 'gprs', label: 'settings.speedGprs' },
 ];
 
 const NETWORK_LATENCIES: Choice[] = [
-  { value: 'none', label: 'None' },
-  { value: 'umts', label: '3G (UMTS)' },
-  { value: 'edge', label: 'EDGE' },
-  { value: 'gprs', label: 'GPRS' },
+  { value: 'none', label: 'settings.latencyNone' },
+  { value: 'umts', label: 'settings.latencyUmts' },
+  { value: 'edge', label: 'settings.latencyEdge' },
+  { value: 'gprs', label: 'settings.latencyGprs' },
 ];
 
 /**
@@ -36,57 +39,58 @@ const NETWORK_LATENCIES: Choice[] = [
  */
 @Component({
   selector: 'app-device-settings-form',
+  imports: [TranslatePipe],
   template: `
     <fieldset class="advanced">
       <label>
-        Memory (MB)
+        {{ 'settings.memory' | t }}
         <input type="number" min="512" step="256" [value]="shown(value().ramMb)"
                (input)="setNumber('ramMb', $event)" />
         @if (ramWarning(); as w) { <span class="warn">{{ w }}</span> }
       </label>
 
       <label>
-        Processor cores
+        {{ 'settings.cores' | t }}
         <input type="number" min="1" max="16" [value]="shown(value().cores)"
                (input)="setNumber('cores', $event)" />
         @if (coreWarning(); as w) { <span class="warn">{{ w }}</span> }
       </label>
 
       <label>
-        Storage (MB)
+        {{ 'settings.storage' | t }}
         <input type="number" min="1024" step="1024" [value]="shown(value().storageMb)"
                (input)="setNumber('storageMb', $event)" />
       </label>
 
       <label>
-        SD card (MB)
+        {{ 'settings.sdcard' | t }}
         <input type="number" min="128" step="256" [value]="shown(value().sdcardMb)"
                (input)="setNumber('sdcardMb', $event)" />
       </label>
 
       <label>
-        Graphics
+        {{ 'settings.graphics' | t }}
         <select (change)="setText('gpuMode', $event)">
           @for (c of gpuChoices(); track c.value) {
-            <option [value]="c.value" [selected]="c.value === (value().gpuMode ?? 'auto')">{{ c.label }}</option>
+            <option [value]="c.value" [selected]="c.value === (value().gpuMode ?? 'auto')">{{ c.label | t: { value: c.raw } }}</option>
           }
         </select>
       </label>
 
       <label>
-        Network speed
+        {{ 'settings.networkSpeed' | t }}
         <select (change)="setText('networkSpeed', $event)">
           @for (c of speedChoices(); track c.value) {
-            <option [value]="c.value" [selected]="c.value === (value().networkSpeed ?? 'full')">{{ c.label }}</option>
+            <option [value]="c.value" [selected]="c.value === (value().networkSpeed ?? 'full')">{{ c.label | t: { value: c.raw } }}</option>
           }
         </select>
       </label>
 
       <label>
-        Network delay
+        {{ 'settings.networkLatency' | t }}
         <select (change)="setText('networkLatency', $event)">
           @for (c of latencyChoices(); track c.value) {
-            <option [value]="c.value" [selected]="c.value === (value().networkLatency ?? 'none')">{{ c.label }}</option>
+            <option [value]="c.value" [selected]="c.value === (value().networkLatency ?? 'none')">{{ c.label | t: { value: c.raw } }}</option>
           }
         </select>
       </label>
@@ -94,7 +98,7 @@ const NETWORK_LATENCIES: Choice[] = [
       <label class="check">
         <input type="checkbox" [checked]="value().coldBoot ?? false"
                (change)="setCheck('coldBoot', $event)" />
-        Always start from cold (slower, but never restores a saved state)
+        {{ 'settings.coldBoot' | t }}
       </label>
     </fieldset>
   `,
@@ -115,7 +119,7 @@ export class DeviceSettingsFormComponent {
     const ram = this.value().ramMb;
     const host = this.host()?.totalRamMb;
     if (!ram || !host) return null;
-    if (ram > host / 2) return `Your computer has ${host} MB. Over half may make both slow.`;
+    if (ram > host / 2) return translate('settings.ramWarning', { total: host });
     return null;
   });
 
@@ -123,7 +127,7 @@ export class DeviceSettingsFormComponent {
     const cores = this.value().cores;
     const host = this.host()?.cpuCores;
     if (!cores || !host) return null;
-    if (cores > host) return `Your computer has ${host} cores. More will not run faster.`;
+    if (cores > host) return translate('settings.coreWarning', { total: host });
     return null;
   });
 
@@ -155,7 +159,7 @@ export class DeviceSettingsFormComponent {
 
 function withCurrent(choices: Choice[], current: string | undefined): Choice[] {
   if (!current || choices.some((c) => c.value === current)) return choices;
-  return [...choices, { value: current, label: `${current} (current)` }];
+  return [...choices, { value: current, label: 'settings.current', raw: current }];
 }
 
 /** True when every number the form holds is one the engine will accept. */

@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { check, type Update } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
 
+import { translate } from './i18n/i18n';
 import { TauriService } from './tauri.service';
 
 @Injectable({ providedIn: 'root' })
@@ -31,7 +32,7 @@ export class UpdatesService {
     if (!update) return;
 
     if (await this.tauri.isInstalling()) {
-      this.error.set('Finish or cancel the current download first.');
+      this.error.set(translate('update.busy'));
       return;
     }
 

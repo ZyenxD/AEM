@@ -26,7 +26,11 @@ DEFAULT_OUT = SRC_TAURI / "images" / "dmg-background.tiff"
 
 # Positions come from the same files the DMG is built from, so the picture and
 # the icons Finder draws on top of it cannot drift apart.
-_dmg = json.loads((SRC_TAURI / "tauri.conf.json").read_text())["bundle"]["macOS"]["dmg"]
+_conf = json.loads((SRC_TAURI / "tauri.conf.json").read_text())
+_dmg = _conf["bundle"]["macOS"]["dmg"]
+# The bundle is <productName>.app: read it, so a rename cannot leave the
+# picture telling people to run a command against a path that doesn't exist.
+APP_NAME = _conf["productName"]
 _extras = json.loads((SRC_TAURI / "dmg" / "extras.json").read_text())
 W, H = _dmg["windowSize"]["width"], _dmg["windowSize"]["height"]
 ICON_Y = _dmg["appPosition"]["y"]
@@ -115,7 +119,7 @@ def draw(ctx):
     rounded(ctx, LX, CMD_Y, COL_W, CMD_H, 8)
     ctx.set_source_rgb(*CODE_BG)
     ctx.fill()
-    text(ctx, "xattr -cr /Applications/aem.app", LX + COL_W / 2, CMD_Y + 25,
+    text(ctx, f"xattr -cr /Applications/{APP_NAME}.app", LX + COL_W / 2, CMD_Y + 25,
          14, CODE_FG, mono=True, center=True)
 
     # Point at the file: this is the line that tells people they need not type.

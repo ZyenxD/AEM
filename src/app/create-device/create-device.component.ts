@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 
 import { DevicesStore } from '../core/devices.store';
 import { friendly, type FriendlyError } from '../core/errors';
+import { type MessageKey, TranslatePipe, translate } from '../core/i18n/i18n';
 import type {
   DeviceProfile, DeviceSettings, InstallFinished, InstallProgress, License, SetupStatus,
   SystemImage,
@@ -23,7 +24,7 @@ type Step = 'form' | 'licence' | 'installing' | 'creating';
   selector: 'app-create-device',
   imports: [
     FormsModule, DeviceSettingsFormComponent, ErrorComponent, InstallProgressComponent,
-    LicenceStepComponent,
+    LicenceStepComponent, TranslatePipe,
   ],
   templateUrl: './create-device.component.html',
   styleUrl: './create-device.component.css',
@@ -35,14 +36,14 @@ export class CreateDeviceComponent implements OnInit {
 
   readonly step = signal<Step>('form');
   readonly error = signal<FriendlyError | null>(null);
-  readonly notice = signal<string | null>(null);
+  readonly notice = signal<MessageKey | null>(null);
 
   readonly profiles = signal<DeviceProfile[]>([]);
   readonly images = signal<SystemImage[]>([]);
   readonly loadingImages = signal(true);
   readonly imagesFailed = signal(false);
 
-  readonly name = signal('My Android device');
+  readonly name = signal(translate('create.defaultName'));
   readonly profileId = signal('phone');
   readonly packagePath = signal<string | null>(null);
 
@@ -87,7 +88,7 @@ export class CreateDeviceComponent implements OnInit {
       (r: InstallFinished) => {
         if (this.step() !== 'installing') return;
         if (r.cancelled) {
-          this.notice.set('Download stopped. Nothing was left behind.');
+          this.notice.set('create.downloadStopped');
           this.step.set('form');
         } else if (r.ok) {
           // Creation is the continuation of the install, which reports completion by event.

@@ -22,6 +22,8 @@ pub enum AccelStatus {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FixStep {
+    /// Stable code the UI translates; `title` and `detail` are the English fallback.
+    pub id: String,
     pub title: String,
     pub detail: String,
     /// A command the user can copy, if one applies.
@@ -33,6 +35,9 @@ pub struct FixStep {
 #[serde(rename_all = "camelCase")]
 pub struct AccelReport {
     pub status: AccelStatus,
+    /// Stable code for `summary`, which the UI translates. `status` alone is not
+    /// enough: "hypervisor disabled" reads differently on Windows and Linux.
+    pub key: String,
     /// Short sentence for the user.
     pub summary: String,
     /// The emulator's own message, for the details view.
@@ -52,6 +57,7 @@ pub fn check(sdk: &SdkLayout) -> Result<AccelReport> {
     let Some(emulator) = sdk.emulator_bin() else {
         return Ok(AccelReport {
             status: AccelStatus::EmulatorMissing,
+            key: "emulatorMissing".to_string(),
             summary: "The Android emulator is not installed yet.".to_string(),
             raw_message: String::new(),
             fix_steps: vec![],
@@ -107,6 +113,7 @@ pub fn classify_with_firmware(output: &str, os: HostOs, firmware: Option<bool>) 
     if accel_ok {
         return AccelReport {
             status: AccelStatus::Ready,
+            key: "ready".to_string(),
             summary: "Hardware acceleration is working.".to_string(),
             raw_message: message,
             fix_steps: vec![],
@@ -123,9 +130,11 @@ pub fn classify_with_firmware(output: &str, os: HostOs, firmware: Option<bool>) 
         }
         HostOs::MacOs => AccelReport {
             status: AccelStatus::Unknown,
+            key: "macUnavailable".to_string(),
             summary: "Hardware acceleration does not appear to be available.".to_string(),
             raw_message: message,
             fix_steps: vec![FixStep {
+                id: "restartMac".to_string(),
                 title: "Restart your Mac".to_string(),
                 detail: "macOS provides acceleration automatically. A restart usually \
                          resolves this; if it persists, please report it."
@@ -137,9 +146,11 @@ pub fn classify_with_firmware(output: &str, os: HostOs, firmware: Option<bool>) 
         },
         HostOs::Linux => AccelReport {
             status: AccelStatus::HypervisorDisabled,
+            key: "linuxKvm".to_string(),
             summary: "KVM is not available.".to_string(),
             raw_message: message,
             fix_steps: vec![FixStep {
+                id: "enableKvm".to_string(),
                 title: "Enable KVM".to_string(),
                 detail: "Install KVM and add your user to the kvm group, then log out and \
                          back in."
@@ -219,11 +230,13 @@ fn classify_windows(lowered: &str, message: String) -> AccelReport {
     // Otherwise: the Windows Hypervisor Platform feature is not enabled.
     AccelReport {
         status: AccelStatus::HypervisorDisabled,
+        key: "windowsHypervisor".to_string(),
         summary: "Windows needs one feature switched on before emulators can run at full speed."
             .to_string(),
         raw_message: message,
         fix_steps: vec![
             FixStep {
+                id: "whpxFeature".to_string(),
                 title: "Turn on Windows Hypervisor Platform".to_string(),
                 detail: "Open \"Turn Windows features on or off\", tick \"Windows \
                          Hypervisor Platform\", and press OK."
@@ -232,6 +245,7 @@ fn classify_windows(lowered: &str, message: String) -> AccelReport {
                 requires_admin: true,
             },
             FixStep {
+                id: "whpxRun".to_string(),
                 title: "Or open it yourself".to_string(),
                 detail: "Press Windows+R, paste this, and press Enter. Then tick \
                          \"Windows Hypervisor Platform\" and press OK."
@@ -240,6 +254,7 @@ fn classify_windows(lowered: &str, message: String) -> AccelReport {
                 requires_admin: false,
             },
             FixStep {
+                id: "whpxDism".to_string(),
                 title: "Or run this command as administrator".to_string(),
                 detail: "Right-click the Start button, choose Terminal (Admin), and paste \
                          this command."
@@ -250,6 +265,7 @@ fn classify_windows(lowered: &str, message: String) -> AccelReport {
                 requires_admin: true,
             },
             FixStep {
+                id: "restartWindows".to_string(),
                 title: "Restart your computer — even if Windows doesn't ask".to_string(),
                 detail: "The feature only takes effect after a restart. Some versions of \
                          Windows do not prompt for one, so the setting can look finished \
@@ -266,10 +282,12 @@ fn classify_windows(lowered: &str, message: String) -> AccelReport {
 fn windows_firmware_report(message: String) -> AccelReport {
     AccelReport {
         status: AccelStatus::VirtualizationDisabled,
+        key: "windowsFirmware".to_string(),
         summary: "Your computer's virtualisation feature is switched off.".to_string(),
         raw_message: message,
         fix_steps: vec![
             FixStep {
+                id: "taskManager".to_string(),
                 title: "Check Task Manager".to_string(),
                 detail: "Press Ctrl+Shift+Esc, open the Performance tab, select CPU, \
                          and look for \"Virtualization\". If it says Disabled, it must \
@@ -279,6 +297,7 @@ fn windows_firmware_report(message: String) -> AccelReport {
                 requires_admin: false,
             },
             FixStep {
+                id: "biosVirtualization".to_string(),
                 title: "Turn on virtualisation in the BIOS/UEFI".to_string(),
                 detail: "Restart and open the firmware settings (usually F2, F10 or \
                          Del during startup). Look for \"Intel VT-x\", \"AMD-V\", \
@@ -425,6 +444,8 @@ mod tests {
         let report = serde_json::to_value(classify(WINDOWS_NO_WHPX, HostOs::Windows)).unwrap();
         assert!(report.get("fixSteps").is_some());
         assert!(report.get("requiresReboot").is_some());
+        assert_eq!(report["key"], "windowsHypervisor");
+        assert_eq!(report["fixSteps"][0]["id"], "whpxFeature");
         assert!(report["fixSteps"][0].get("requiresAdmin").is_some());
     }
 }

@@ -1,81 +1,89 @@
-/** A human sentence for a raw engine error. The original is kept for "Technical details". */
+import type { MessageKey } from './i18n/i18n';
+
+/**
+ * A human sentence for a raw engine error. The original is kept for "Technical details".
+ *
+ * `message` and `suggestion` are translation keys, turned into text where they are
+ * shown, so an error on screen follows a language change. Rules match the engine's
+ * English text, which never changes with the UI language.
+ */
 export interface FriendlyError {
-  message: string;
-  suggestion: string | null;
+  message: MessageKey;
+  suggestion: MessageKey | null;
   technical: string;
 }
 
 // Add rules only for failures actually seen; a hypothetical rule tends to match the wrong thing.
-const RULES: Array<{ match: RegExp; message: string; suggestion: string | null }> = [
+const RULES: Array<{ match: RegExp; message: MessageKey; suggestion: MessageKey | null }> = [
   {
     match: /no space left|not enough space|os error 28|os error 112/i,
-    message: 'Your disk is full.',
-    suggestion: 'Free up a few gigabytes and try again.',
+    message: 'errors.diskFull',
+    suggestion: 'errors.diskFullHint',
   },
   {
     match: /permission denied|access is denied|os error 13|os error 5\b/i,
-    message: "AEM doesn't have permission to write there.",
-    suggestion: 'If you use antivirus software, it may be blocking the download.',
+    message: 'errors.permission',
+    suggestion: 'errors.permissionHint',
   },
   {
     match: /network problem|dns|timed out|connection refused/i,
-    message: "Couldn't reach Google's servers.",
-    suggestion: 'Check your internet connection and try again.',
+    message: 'errors.network',
+    suggestion: 'errors.networkHint',
   },
   {
     match: /corrupted|checksum/i,
-    message: 'The download was damaged in transit.',
-    suggestion: 'This usually fixes itself — try again.',
+    message: 'errors.corrupted',
+    suggestion: 'errors.corruptedHint',
   },
   {
     match: /licence must be accepted|license must be accepted/i,
-    message: "Google's licence needs to be accepted first.",
+    message: 'errors.licence',
     suggestion: null,
   },
   {
     match: /already exists/i,
-    message: 'A device with that name already exists.',
-    suggestion: 'Choose a different name.',
+    message: 'errors.exists',
+    suggestion: 'errors.existsHint',
   },
   {
     match: /android version .* is not installed yet/i,
-    message: "This device's Android version isn't downloaded on this computer.",
-    suggestion: 'Create a new device with an installed Android version, or install it with Android Studio.',
+    message: 'errors.imageMissing',
+    suggestion: 'errors.imageMissingHint',
   },
   {
     match: /closed right after starting/i,
-    message: 'The emulator closed right after starting.',
-    suggestion: 'Open Technical details for the reason.',
+    message: 'errors.closedAtStart',
+    suggestion: 'errors.closedAtStartHint',
   },
   {
     match: /not installed yet|emulator package/i,
-    message: 'The Android emulator still needs to be installed.',
-    suggestion: 'Finish setup first.',
+    message: 'errors.emulatorMissing',
+    suggestion: 'errors.emulatorMissingHint',
   },
   {
     match: /stop the device before changing/i,
-    message: 'Stop the device before changing its settings.',
-    suggestion: 'Settings are read when the device starts, so they can only change while it is stopped.',
+    message: 'errors.stopFirst',
+    suggestion: 'errors.stopFirstHint',
   },
   {
     match: /storage can only be increased/i,
-    message: "Storage can't be made smaller on a device that has been used.",
-    suggestion: 'Choose the same size or larger, or create a new device.',
+    message: 'errors.storageShrink',
+    suggestion: 'errors.storageShrinkHint',
   },
   {
     match: /must be at least|needs at least one|unknown (graphics mode|network)/i,
-    message: 'One of the settings has a value the emulator cannot use.',
-    suggestion: 'Check the advanced settings and try again.',
+    message: 'errors.badSetting',
+    suggestion: 'errors.badSettingHint',
   },
   {
     match: /is not running/i,
-    message: 'That device has already stopped.',
+    message: 'errors.notRunning',
     suggestion: null,
   },
   {
     match: /you need about .* mb free/i,
-    message: 'There is not enough free disk space for this download.',
-    suggestion: 'Free up some space and try again.',
+    message: 'errors.noSpace',
+    suggestion: 'errors.noSpaceHint',
   },
 ];
 
@@ -83,7 +91,7 @@ export function friendly(error: unknown): FriendlyError {
   const technical = String(error);
   const rule = RULES.find((r) => r.match.test(technical));
   return {
-    message: rule?.message ?? 'Something went wrong.',
+    message: rule?.message ?? 'errors.generic',
     suggestion: rule?.suggestion ?? null,
     technical,
   };
